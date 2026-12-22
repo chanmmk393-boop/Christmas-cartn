@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Envelope</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 32px);
+      font-family: 'Padauk', 'Myanmar Text', sans-serif;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.25) 2px, transparent 3px),
+        radial-gradient(circle at 80% 15%, rgba(255, 255, 255, 0.25) 3px, transparent 4px),
+        radial-gradient(circle at 40% 70%, rgba(255, 255, 255, 0.2) 2px, transparent 3px),
+        radial-gradient(circle at 75% 80%, rgba(255, 255, 255, 0.25) 2.5px, transparent 3.5px),
+        linear-gradient(135deg, #0b4f24 0%, #146b3a 40%, #8f141b 75%, #b31922 100%);
+      background-size: 160px 160px, 220px 220px, 180px 180px, 200px 200px, 100% 100%;
+    }
+
+    /* စာအိတ်အဆင့် */
+    .envelope-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .envelope-screen.hide {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope-btn {
+      position: relative;
+      width: clamp(240px, 68vw, 320px);
+      height: clamp(160px, 44vw, 210px);
+      padding: 0;
+      border: 4px solid #f4c430;
+      border-radius: 18px;
+      background: linear-gradient(160deg, #d32f2f 0%, #9f181f 100%);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      overflow: visible;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (hover: hover) {
+      .envelope-btn:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 22px 44px rgba(244, 196, 48, 0.35);
+      }
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* စာအိတ်အောက်ပိုင်း အိတ်ခွံ */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .envelope-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, transparent 55%);
+    }
+
+    .envelope-pocket::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62%;
+      background: linear-gradient(180deg, #b71c1c 0%, #8e1318 100%);
+      clip-path: polygon(0 100%, 50% 18%, 100% 100%);
+      border-top: 2px solid rgba(244, 196, 48, 0.65);
+    }
+
+    /* အပေါ်အဖုံး (Flap) */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 62%;
+      background: linear-gradient(180deg, #e53935 0%, #b71c1c 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+    }
+
+    .envelope-btn.opening .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    /* ရွှေရောင် တံဆိပ် */
+    .envelope-seal {
+      position: relative;
+      z-index: 4;
+      margin: 0 auto;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe57f, #f4c430 65%, #c68b00 100%);
+      border: 3px solid #fff8dc;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .envelope-btn.opening .envelope-seal {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+
+    .envelope-hint {
+      color: #fff8dc;
+      font-size: clamp(18px, 4.5vw, 23px);
+      font-weight: 700;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.5px;
+    }
+
+    /* စာအိတ်ပွင့်ပြီးနောက် ပေါ်လာမယ့် အကြောင်းအရာ */
+    .stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(28px, 5vw, 44px);
+      width: 100%;
+      max-width: 720px;
+      position: relative;
+      opacity: 0;
+      transform: translateY(28px) scale(0.95);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.show {
+      display: flex;
+    }
+
+    .stage.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .big-text {
+      width: fit-content;
+      max-width: 100%;
+      font-size: clamp(24px, 5.5vw, 50px);
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      padding: clamp(16px, 3.5vw, 24px) clamp(24px, 5vw, 44px);
+      background-color: #ffffff;
+      color: #0d47a1;
+      border-radius: clamp(16px, 3vw, 22px);
+      border: clamp(3px, 0.6vw, 4px) solid #f4c430;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      letter-spacing: 0.5px;
+      text-shadow: 1px 1px 2px rgba(13, 71, 161, 0.15);
+      transition: transform 0.8s ease, opacity 0.5s ease;
+      word-break: break-word;
+      z-index: 2;
+    }
+
+    .big-text.move-down {
+      transform: translateY(clamp(32px, 6vw, 52px)) scale(1.06);
+    }
+
+    .big-text.fifth-grow {
+      transform: scale(1.12);
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: clamp(16px, 4vw, 32px);
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: clamp(64px, 12vw, 84px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      z-index: 1;
+    }
+
+    .options.fade-out {
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+    }
+
+    .btn {
+      padding: clamp(12px, 2.5vw, 16px) clamp(20px, 4vw, 34px);
+      font-family: inherit;
+      font-size: clamp(16px, 3.8vw, 22px);
+      font-weight: 700;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 14px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.35s ease, opacity 0.35s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    #no-btn {
+      background-color: #d32f2f;
+    }
+
+    #yes-btn {
+      background-color: #2e7d32;
+    }
+
+    @media (hover: hover) {
+      #no-btn:hover {
+        background-color: #ef5350;
+        box-shadow: 0 0 18px rgba(239, 83, 80, 0.75);
+      }
+      #yes-btn:hover {
+        background-color: #4caf50;
+        box-shadow: 0 0 18px rgba(76, 175, 80, 0.75);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .options {
+        gap: 12px;
+      }
+      .btn {
+        padding: 10px 16px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="envelope-screen" id="envelope-screen">
+    <button class="envelope-btn" id="envelope-btn" aria-label="စာအိတ်ဖွင့်ရန်">
+      <div class="envelope-flap"></div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-seal">🎄</div>
+    </button>
+    <div class="envelope-hint">စာအိတ်လေးကို နှိပ်ပြီး ဖွင့်ပါ</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="big-text" id="main-text">🎄 လိုက်မှာလား 🎄</div>
+
+    <div class="options" id="options-box">
+      <button class="btn" id="no-btn">မလိုက်ဘူး</button>
+      <button class="btn" id="yes-btn">လိုက်မယ်</button>
+    </div>
+  </div>
+
+  <script>
+    const envelopeScreen = document.getElementById("envelope-screen");
+    const envelopeBtn = document.getElementById("envelope-btn");
+    const stage = document.getElementById("stage");
+
+    const mainText = document.getElementById("main-text");
+    const optionsBox = document.getElementById("options-box");
+    const noBtn = document.getElementById("no-btn");
+    const yesBtn = document.getElementById("yes-btn");
+
+    // စာအိတ်နှိပ်ရင် ပွင့်ပြီး အထဲက စာနဲ့ options ပေါ်လာမယ်
+    envelopeBtn.addEventListener("click", () => {
+      if (envelopeBtn.classList.contains("opening")) return;
+      envelopeBtn.classList.add("opening");
+
+      setTimeout(() => {
+        envelopeScreen.classList.add("hide");
+        stage.classList.add("show");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            stage.classList.add("visible");
+          });
+        });
+      }, 620);
+    });
+
+    const noMessages = [
+      "လိုက်ပါကွာ ငါတစ်ယောက်တည်းရယ် 🥺🙏",
+      "လိုက်ခဲ့လို့",
+      "လိုက်ခဲ့ပါကွာ",
+      "လုပ်ပါ အတူသွားရအောင်",
+      "သွားမယ်လိုက်ခဲ့ကွာ"
+    ];
+
+    let noClicks = 0;
+    const maxNoClicks = 5;
+
+    let noScale = 1;
+    let yesScale = 1;
+
+    noBtn.addEventListener("click", () => {
+      if (noClicks >= maxNoClicks) return;
+      noClicks++;
+
+      mainText.textContent = noMessages[noClicks - 1];
+
+      noScale = noScale * (1 - 1 / 5);
+      yesScale = 1 + (noClicks / maxNoClicks) * 0.6;
+
+      if (noClicks < maxNoClicks) {
+        noBtn.style.transform = `scale(${noScale})`;
+        yesBtn.style.transform = `scale(${yesScale})`;
+      } else {
+        mainText.classList.add("fifth-grow");
+
+        noBtn.style.transform = "scale(0)";
+        noBtn.style.opacity = "0";
+        noBtn.style.pointerEvents = "none";
+
+        setTimeout(() => {
+          noBtn.style.display = "none";
+        }, 350);
+
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      mainText.classList.remove("fifth-grow");
+      optionsBox.classList.add("fade-out");
+      mainText.textContent = "ကျေးဇူးပါလိုက်ပေးလို";
+      mainText.classList.add("move-down");
+    });
+  </script>
+</body>
+</html>
